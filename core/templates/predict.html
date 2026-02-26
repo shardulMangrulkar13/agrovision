@@ -1,0 +1,112 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Predict Crop Yield - AgroVision 2.0{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-chart-line"></i> Crop Yield Prediction</h4>
+                <p class="mb-0 small mt-1">Enter your farm details to get AI-powered yield predictions</p>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" class="prediction-form">
+                    {% csrf_token %}
+                    
+                    <h5 class="text-success mb-3"><i class="fas fa-cloud-rain"></i> Environmental Factors</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.rainfall.id_for_label }}" class="form-label">Annual Rainfall (mm)</label>
+                            {{ form.rainfall }}
+                            <small class="form-text text-muted">Typical: 600-1200 mm</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.area.id_for_label }}" class="form-label">Farm Area (hectares)</label>
+                            {{ form.area }}
+                            <small class="form-text text-muted">Total cultivated area</small>
+                        </div>
+                    </div>
+
+                    <h5 class="text-success mb-3 mt-4"><i class="fas fa-flask"></i> Soil Properties</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.soil_n.id_for_label }}" class="form-label">Nitrogen (N) - kg/ha</label>
+                            {{ form.soil_n }}
+                            <small class="form-text text-muted">Recommended: 40-60 kg/ha</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.soil_p.id_for_label }}" class="form-label">Phosphorus (P) - kg/ha</label>
+                            {{ form.soil_p }}
+                            <small class="form-text text-muted">Recommended: 20-30 kg/ha</small>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.soil_k.id_for_label }}" class="form-label">Potassium (K) - kg/ha</label>
+                            {{ form.soil_k }}
+                            <small class="form-text text-muted">Recommended: 30-50 kg/ha</small>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.soil_ph.id_for_label }}" class="form-label">Soil pH</label>
+                            {{ form.soil_ph }}
+                            <small class="form-text text-muted">Optimal: 6.0-7.0</small>
+                        </div>
+                    </div>
+
+                    <h5 class="text-success mb-3 mt-4"><i class="fas fa-leaf"></i> Crop & Economics</h5>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.crop_type.id_for_label }}" class="form-label">Crop Type</label>
+                            {{ form.crop_type }}
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="{{ form.market_price.id_for_label }}" class="form-label">Market Price (₹/tonne)</label>
+                            {{ form.market_price }}
+                            <small class="form-text text-muted">Current market rate</small>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="{{ form.total_cost.id_for_label }}" class="form-label">Total Cost (₹)</label>
+                        {{ form.total_cost }}
+                        <small class="form-text text-muted">Seeds, fertilizer, labor, equipment, etc.</small>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-magic"></i> Get Prediction
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="alert alert-info mt-4">
+            <i class="fas fa-info-circle"></i> <strong>Tip:</strong> For best results, ensure your soil data is from a recent soil test. 
+            Our AI model learns from thousands of farming datasets to provide accurate predictions.
+        </div>
+    </div>
+</div>
+
+<style>
+    .prediction-form input[type="number"],
+    .prediction-form select {
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        padding: 8px 12px;
+        width: 100%;
+    }
+    
+    .prediction-form input[type="number"]:focus,
+    .prediction-form select:focus {
+        border-color: #28a745;
+        box-shadow: 0 0 0 0.2rem rgba(40, 167, 69, 0.25);
+    }
+</style>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}AI Chatbot - AgroVision 2.0{% endblock %}
+
+{% block extra_css %}
+<style>
+    .chatbot-container {
+        height: 500px;
+        display: flex;
+        flex-direction: column;
+        border: 1px solid #ddd;
+        border-radius: 8px;
+        background-color: #f8f9fa;
+    }
+    
+    .chatbot-messages {
+        flex: 1;
+        overflow-y: auto;
+        padding: 15px;
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .message {
+        margin-bottom: 12px;
+        display: flex;
+        animation: slideIn 0.3s ease;
+    }
+    
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .user-message {
+        justify-content: flex-end;
+    }
+    
+    .bot-message {
+        justify-content: flex-start;
+    }
+    
+    .message-content {
+        max-width: 70%;
+        padding: 10px 15px;
+        border-radius: 8px;
+        word-wrap: break-word;
+    }
+    
+    .user-message .message-content {
+        background-color: #28a745;
+        color: white;
+    }
+    
+    .bot-message .message-content {
+        background-color: #e9ecef;
+        color: #333;
+    }
+    
+    .chatbot-input {
+        border-top: 1px solid #ddd;
+        padding: 15px;
+        background-color: white;
+    }
+    
+    .chatbot-input input {
+        border-radius: 20px;
+        padding: 10px 15px;
+    }
+    
+    .chatbot-input button {
+        border-radius: 20px;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-lg">
+            <div class="card-header bg-success text-white">
+                <h4 class="mb-0"><i class="fas fa-robot"></i> AgroVision AI Chatbot</h4>
+                <p class="mb-0 small mt-1">Ask questions about farming, crops, soil, and agriculture</p>
+            </div>
+            
+            <div class="chatbot-container">
+                <div class="chatbot-messages" id="chatbot-messages">
+                    <!-- Initial greeting -->
+                    <div class="message bot-message">
+                        <div class="message-content">
+                            <strong>AgroBot:</strong><br>
+                            Hello! 👋 I'm your AI farming assistant. Ask me anything about:
+                            <ul class="mb-0 mt-2" style="font-size: 0.9em;">
+                                <li>Fertilizer recommendations</li>
+                                <li>Rainfall and irrigation</li>
+                                <li>Soil health and pH</li>
+                                <li>Pest and disease management</li>
+                                <li>Crop yield improvement</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="chatbot-input">
+                    <form id="chatbot-form" method="POST">
+                        {% csrf_token %}
+                        <div class="input-group">
+                            <input type="text" id="chatbot-input" class="form-control" 
+                                   placeholder="Type your question..." required>
+                            <button class="btn btn-success" type="submit">
+                                <i class="fas fa-paper-plane"></i> Send
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Example Questions -->
+        <div class="card mt-4">
+            <div class="card-header bg-light">
+                <h6 class="mb-0">📚 Try asking about:</h6>
+            </div>
+            <div class="card-body">
+                <button class="btn btn-sm btn-outline-success mb-2 me-2" onclick="askQuestion('Tell me about fertilizer requirements')">
+                    Fertilizer
+                </button>
+                <button class="btn btn-sm btn-outline-success mb-2 me-2" onclick="askQuestion('How much rainfall do crops need')">
+                    Rainfall
+                </button>
+                <button class="btn btn-sm btn-outline-success mb-2 me-2" onclick="askQuestion('What is optimal soil pH')">
+                    Soil Health
+                </button>
+                <button class="btn btn-sm btn-outline-success mb-2 me-2" onclick="askQuestion('How to prevent pests')">
+                    Pest Control
+                </button>
+                <button class="btn btn-sm btn-outline-success mb-2" onclick="askQuestion('How to improve crop yield')">
+                    Yield Improvement
+                </button>
+            </div>
+        </div>
+
+        <!-- Helpline Info -->
+        <div class="alert alert-info mt-4">
+            <i class="fas fa-phone"></i> <strong>Need human support?</strong> Call our helpline: <strong>1800-123-4567</strong>
+            <br><small>Available 9 AM - 6 PM, Monday to Friday</small>
+        </div>
+    </div>
+</div>
+
+<script>
+function askQuestion(question) {
+    document.getElementById('chatbot-input').value = question;
+    document.getElementById('chatbot-form').submit();
+}
+
+document.getElementById('chatbot-form').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const message = document.getElementById('chatbot-input').value.trim();
+    if (!message) return;
+    
+    // Add user message to chat
+    const messagesDiv = document.getElementById('chatbot-messages');
+    const userMsgDiv = document.createElement('div');
+    userMsgDiv.className = 'message user-message';
+    userMsgDiv.innerHTML = `<div class="message-content"><strong>You:</strong><br>${escapeHtml(message)}</div>`;
+    messagesDiv.appendChild(userMsgDiv);
+    
+    // Clear input
+    document.getElementById('chatbot-input').value = '';
+    
+    // Send to server
+    const formData = new FormData();
+    formData.append('message', message);
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    
+    fetch("{% url 'chatbot_response' %}", {
+        method: 'POST',
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        const botMsgDiv = document.createElement('div');
+        botMsgDiv.className = 'message bot-message';
+        botMsgDiv.innerHTML = `<div class="message-content"><strong>AgroBot:</strong><br>${escapeHtml(data.response)}</div>`;
+        messagesDiv.appendChild(botMsgDiv);
+        
+        // Auto scroll to bottom
+        messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'message bot-message';
+        errorDiv.innerHTML = `<div class="message-content"><strong>AgroBot:</strong><br>Sorry, I encountered an error. Please try again.</div>`;
+        messagesDiv.appendChild(errorDiv);
+    });
+});
+
+function escapeHtml(text) {
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
+
+// Auto scroll to bottom on load
+document.getElementById('chatbot-messages').scrollTop = document.getElementById('chatbot-messages').scrollHeight;
+</script>
+{% endblock %}

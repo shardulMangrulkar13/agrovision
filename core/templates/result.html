@@ -1,0 +1,153 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Prediction Result - AgroVision 2.0{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <!-- Result Card -->
+        {% if is_profitable %}
+            <div class="card shadow-lg border-success">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0"><i class="fas fa-smile"></i> {{ result_type }}</h4>
+                </div>
+        {% else %}
+            <div class="card shadow-lg border-danger">
+                <div class="card-header bg-danger text-white">
+                    <h4 class="mb-0"><i class="fas fa-frown"></i> {{ result_type }}</h4>
+                </div>
+        {% endif %}
+            <div class="card-body">
+                <div class="text-center mb-4">
+                    {% if is_profitable %}
+                        <h1 class="text-success">{{ profit_text }}</h1>
+                        <p class="text-muted">You are likely to make a profit</p>
+                    {% else %}
+                        <h1 class="text-danger">{{ profit_text }}</h1>
+                        <p class="text-muted">You may incur a loss</p>
+                    {% endif %}
+                </div>
+
+                <!-- Prediction Details -->
+                <h5 class="mb-3"><i class="fas fa-chart-bar"></i> Prediction Details</h5>
+                
+                <div class="row mb-4">
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p class="mb-2">
+                                    <strong>Predicted Yield:</strong><br>
+                                    <span class="text-success fs-5">{{ prediction.predicted_yield|floatformat:2 }} tonnes</span>
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Crop Type:</strong> {{ prediction.crop_type }}
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="card bg-light">
+                            <div class="card-body">
+                                <p class="mb-2">
+                                    <strong>Expected Revenue:</strong><br>
+                                    <span class="text-info fs-5">₹{{ revenue|floatformat:0 }}</span>
+                                </p>
+                                <p class="mb-0">
+                                    <strong>Market Price:</strong> ₹{{ prediction.market_price|floatformat:0 }}/tonne
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Financial Breakdown -->
+                <h5 class="mb-3"><i class="fas fa-calculator"></i> Financial Breakdown</h5>
+                
+                <table class="table table-hover">
+                    <tbody>
+                        <tr>
+                            <td><strong>Revenue (Yield × Price)</strong></td>
+                            <td class="text-end text-success fw-bold">₹{{ revenue|floatformat:2 }}</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Total Cost</strong></td>
+                            <td class="text-end text-danger fw-bold">-₹{{ prediction.total_cost|floatformat:2 }}</td>
+                        </tr>
+                        <tr class="table-active">
+                            <td><strong>Net {{ result_type }}</strong></td>
+                            <td class="text-end {% if is_profitable %}text-success{% else %}text-danger{% endif %} fw-bold fs-5">
+                                {% if is_profitable %}
+                                    +₹{{ prediction.profit|floatformat:2 }}
+                                {% else %}
+                                    -₹{{ prediction.profit|floatformat:2 }}
+                                {% endif %}
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <!-- Farm Details -->
+                <h5 class="mb-3"><i class="fas fa-tractor"></i> Your Input Data</h5>
+                
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Farm Area:</strong> {{ prediction.area }} hectares</p>
+                        <p><strong>Annual Rainfall:</strong> {{ prediction.rainfall }} mm</p>
+                        <p><strong>Soil pH:</strong> {{ prediction.soil_ph }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Nitrogen:</strong> {{ prediction.soil_n }} kg/ha</p>
+                        <p><strong>Phosphorus:</strong> {{ prediction.soil_p }} kg/ha</p>
+                        <p><strong>Potassium:</strong> {{ prediction.soil_k }} kg/ha</p>
+                    </div>
+                </div>
+
+                <small class="text-muted d-block mt-3">
+                    <i class="fas fa-clock"></i> Prediction saved on {{ prediction.created_at|date:"d M Y, H:i" }}
+                </small>
+            </div>
+        </div>
+
+        <!-- Recommendations -->
+        <div class="card mt-4">
+            <div class="card-header bg-info text-white">
+                <h5 class="mb-0"><i class="fas fa-lightbulb"></i> Recommendations</h5>
+            </div>
+            <div class="card-body">
+                {% if is_profitable %}
+                    <p><strong>✓ Proceed with this crop.</strong> Based on our AI model, this crop is likely to be profitable.</p>
+                    <ul class="mb-0">
+                        <li>Monitor soil nutrients regularly</li>
+                        <li>Maintain optimal irrigation schedules</li>
+                        <li>Watch for pest and disease outbreaks</li>
+                        <li>Consider market price trends before selling</li>
+                    </ul>
+                {% else %}
+                    <p><strong>⚠ Reconsider your strategy.</strong> This crop combination may result in losses.</p>
+                    <ul class="mb-0">
+                        <li>Try different crops suited to your soil conditions</li>
+                        <li>Reduce input costs where possible</li>
+                        <li>Improve soil fertility through organic matter</li>
+                        <li>Wait for better market prices</li>
+                        <li>Chat with our AI helpline for personalized advice</li>
+                    </ul>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex gap-2 mt-4">
+            <a href="{% url 'predict' %}" class="btn btn-success flex-grow-1">
+                <i class="fas fa-plus"></i> Make Another Prediction
+            </a>
+            <a href="{% url 'chatbot' %}" class="btn btn-info flex-grow-1">
+                <i class="fas fa-comments"></i> Ask AI Chatbot
+            </a>
+            <a href="{% url 'history' %}" class="btn btn-outline-secondary flex-grow-1">
+                <i class="fas fa-history"></i> View All Predictions
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

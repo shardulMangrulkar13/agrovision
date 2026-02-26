@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Home - AgroVision 2.0{% endblock %}
+
+{% block content %}
+<div class="hero-section text-center py-5 mb-5">
+    <h1 class="display-4 fw-bold text-success mb-3">
+        <i class="fas fa-seedling"></i> AgroVision 2.0
+    </h1>
+    <h2 class="text-muted mb-4">Smart Agriculture AI System</h2>
+    <p class="lead mb-4">Predict crop yields, optimize farming decisions, and maximize profits with AI-powered insights</p>
+    
+    {% if user.is_authenticated %}
+        <a href="{% url 'predict' %}" class="btn btn-success btn-lg me-2">
+            <i class="fas fa-chart-line"></i> Start Prediction
+        </a>
+        <a href="{% url 'history' %}" class="btn btn-outline-success btn-lg">
+            <i class="fas fa-history"></i> View History
+        </a>
+    {% else %}
+        <a href="{% url 'register' %}" class="btn btn-success btn-lg me-2">
+            <i class="fas fa-user-plus"></i> Register Now
+        </a>
+        <a href="{% url 'login' %}" class="btn btn-outline-success btn-lg">
+            <i class="fas fa-sign-in-alt"></i> Login
+        </a>
+    {% endif %}
+</div>
+
+<div class="row mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 shadow-sm feature-card">
+            <div class="card-body text-center">
+                <i class="fas fa-brain fa-3x text-success mb-3"></i>
+                <h5 class="card-title">AI Prediction</h5>
+                <p class="card-text">Get accurate crop yield predictions based on soil conditions, weather, and environmental factors.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 shadow-sm feature-card">
+            <div class="card-body text-center">
+                <i class="fas fa-chart-bar fa-3x text-success mb-3"></i>
+                <h5 class="card-title">Profit Analysis</h5>
+                <p class="card-text">Calculate estimated profits or losses based on market prices and farming costs.</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="card h-100 shadow-sm feature-card">
+            <div class="card-body text-center">
+                <i class="fas fa-comments fa-3x text-success mb-3"></i>
+                <h5 class="card-title">AI Chatbot</h5>
+                <p class="card-text">Get instant advice on fertilizers, soil health, irrigation, and farming best practices.</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-check-circle text-success"></i> Why AgroVision?</h5>
+                <ul class="list-unstyled">
+                    <li class="mb-2"><strong>✓</strong> Advanced ML algorithms for accurate predictions</li>
+                    <li class="mb-2"><strong>✓</strong> Real-time market price analysis</li>
+                    <li class="mb-2"><strong>✓</strong> Personalized farming recommendations</li>
+                    <li class="mb-2"><strong>✓</strong> 24/7 AI chatbot support</li>
+                    <li class="mb-2"><strong>✓</strong> Complete prediction history tracking</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6 mb-4">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h5 class="card-title"><i class="fas fa-tractor text-success"></i> How It Works</h5>
+                <ol class="list-unstyled">
+                    <li class="mb-2"><strong>1.</strong> Register and login to your account</li>
+                    <li class="mb-2"><strong>2.</strong> Enter soil and environmental data</li>
+                    <li class="mb-2"><strong>3.</strong> Our AI predicts your crop yield</li>
+                    <li class="mb-2"><strong>4.</strong> View profit/loss analysis</li>
+                    <li class="mb-2"><strong>5.</strong> Track all predictions in history</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Prediction History - AgroVision 2.0{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-8">
+        <h2><i class="fas fa-history"></i> Your Prediction History</h2>
+        <p class="text-muted">Track all your crop yield predictions</p>
+    </div>
+    <div class="col-md-4 text-end">
+        <div class="card bg-light d-inline-block">
+            <div class="card-body">
+                <h6 class="text-muted mb-0">Total Predictions</h6>
+                <h4 class="text-success">{{ total_predictions }}</h4>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if predictions %}
+    <div class="table-responsive">
+        <table class="table table-hover table-striped">
+            <thead class="table-success">
+                <tr>
+                    <th>Date</th>
+                    <th>Crop Type</th>
+                    <th>Area (ha)</th>
+                    <th>Predicted Yield</th>
+                    <th>Profit/Loss</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for prediction in predictions %}
+                    <tr>
+                        <td>{{ prediction.created_at|date:"d M Y" }}</td>
+                        <td>
+                            <span class="badge bg-success">{{ prediction.crop_type }}</span>
+                        </td>
+                        <td>{{ prediction.area }}</td>
+                        <td class="fw-bold">{{ prediction.predicted_yield|floatformat:2 }} tonnes</td>
+                        <td>
+                            {% if prediction.profit > 0 %}
+                                <span class="text-success fw-bold">+₹{{ prediction.profit|floatformat:0 }}</span>
+                            {% else %}
+                                <span class="text-danger fw-bold">-₹{{ prediction.profit|floatformat:0 }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if prediction.profit > 0 %}
+                                <span class="badge bg-success">Profitable</span>
+                            {% else %}
+                                <span class="badge bg-danger">Loss</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'result' prediction.pk %}" class="btn btn-sm btn-outline-success">
+                                <i class="fas fa-eye"></i> View
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Statistics -->
+    <div class="row mt-5">
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Avg. Predicted Yield</h6>
+                    <h4 class="text-success">
+                        {% widthratio predictions|length 1 1 %}
+                        tonnes
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Most Predicted Crop</h6>
+                    <h4 class="text-info">
+                        {% for prediction in predictions|dictsort:"crop_type" %}
+                            {% if forloop.first %}
+                                {{ prediction.crop_type }}
+                            {% endif %}
+                        {% endfor %}
+                    </h4>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4 mb-3">
+            <div class="card text-center">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Farm Area</h6>
+                    <h4 class="text-warning">{{ total_predictions }} ha</h4>
+                </div>
+            </div>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-info text-center py-5">
+        <i class="fas fa-inbox fa-3x mb-3"></i>
+        <h4>No Predictions Yet</h4>
+        <p class="mb-3">You haven't made any crop yield predictions yet.</p>
+        <a href="{% url 'predict' %}" class="btn btn-success">
+            <i class="fas fa-plus"></i> Create Your First Prediction
+        </a>
+    </div>
+{% endif %}
+
+<div class="mt-4">
+    <a href="{% url 'home' %}" class="btn btn-outline-secondary">
+        <i class="fas fa-arrow-left"></i> Back to Home
+    </a>
+</div>
+{% endblock %}
